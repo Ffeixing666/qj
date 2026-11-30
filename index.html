@@ -1,347 +1,203 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>趣加应用网页版</title>
-    
-    <!-- 旧设备检测与跳转脚本 (必须放在最前面) -->
-    <script>
-        (function() {
-            var ua = navigator.userAgent;
-            var needRedirect = false;
-
-            // 1. 检测 iOS 版本小于 11
-            var iosMatch = ua.match(/(iPhone|iPod|iPad).*OS\s+(\d+)_/i);
-            if (iosMatch && parseInt(iosMatch[2], 10) < 11) {
-                needRedirect = true;
-            }
-
-            // 2. 检测 Chrome 内核版本小于 60
-            var chromeMatch = ua.match(/Chrome\/(\d+)/i);
-            if (chromeMatch && parseInt(chromeMatch[1], 10) < 60) {
-                needRedirect = true;
-            }
-
-            // 3. 检测 Firefox 版本小于 60
-            var firefoxMatch = ua.match(/Firefox\/(\d+)/i);
-            if (firefoxMatch && parseInt(firefoxMatch[1], 10) < 60) {
-                needRedirect = true;
-            }
-
-            // 如果匹配到旧设备，直接转到指定页面
-            if (needRedirect) {
-                window.location.replace('http://qujiaweb.top/overview');
-            }
-        })();
-    </script>
-
-    <link rel="icon" href="https://cdn-community.bcmcdn.com/47/community/5JFjrpLS7PeRXWHeS56p1nzRaSnw6qvF2W65F98NDvvG.jpeg?hash=Fl93yXRBidgKIWYbooTWROtcqGXs" type="image/jpeg">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
-
-    <style>
-        /* PC 模式：全屏 iframe，无角标 */
-        body.pc-mode, html.pc-mode {
-            margin: 0;
-            padding: 0;
-            height: 100%;
-            width: 100%;
-            overflow: hidden; 
-        }
-        .pc-mode .fullscreen-iframe {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border: none;
-        }
-        /* 已移除 .fixed-image 相关样式 */
-
-        /* 移动端模式 */
-        body.mobile-mode {
-            font-family: 'Noto Sans SC', sans-serif;
-            background-color: #f5f7ff;
-            color: #212529;
-            line-height: 1.6;
-            margin: 0;
-            padding: 0;
-            overflow-x: hidden;
-        }
-        
-        .mobile-mode * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        .mobile-mode :root {
-            --primary: #4a6bdf;
-            --primary-dark: #3a56b2;
-            --secondary: #6c757d;
-            --light: #f8f9fa;
-            --dark: #212529;
-            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-        }
-        
-        .mobile-mode .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-        
-        .mobile-mode #particles-js {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            top: 0;
-            left: 0;
-            z-index: -1;
-            opacity: 0.5;
-        }
-        
-        .mobile-mode header {
-            padding: 60px 0 40px;
-            text-align: center;
-            position: relative;
-        }
-        
-        .mobile-mode .title {
-            font-size: clamp(2rem, 5vw, 3.5rem);
-            font-weight: 700;
-            margin-bottom: 40px;
-            background: linear-gradient(90deg, #4a6bdf, #8a2be2);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            opacity: 0;
-            transform: translateY(20px);
-            animation: fadeInUp 0.8s ease-out forwards;
-        }
-        
-        .mobile-mode .button-group {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            flex-wrap: wrap;
-            margin-bottom: 80px;
-        }
-        
-        .mobile-mode .btn {
-            position: relative;
-            display: inline-flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 18px 30px;
-            border-radius: 12px;
-            font-weight: 500;
-            text-decoration: none;
-            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-            overflow: hidden;
-            z-index: 1;
-            min-width: 220px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-            opacity: 0;
-            transform: translateY(20px);
-        }
-        
-        .mobile-mode .btn-primary {
-            background: #4a6bdf;
-            color: white;
-            animation: fadeInUp 0.8s ease-out 0.2s forwards;
-        }
-        
-        .mobile-mode .btn-secondary {
-            background: white;
-            color: #4a6bdf;
-            border: 1px solid #4a6bdf;
-            animation: fadeInUp 0.8s ease-out 0.3s forwards;
-        }
-        
-        .mobile-mode .btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-        }
-        
-        .mobile-mode .btn-text {
-            font-size: 1.1rem;
-            margin-bottom: 5px;
-        }
-        
-        .mobile-mode .btn-subtext {
-            font-size: 0.85rem;
-            opacity: 0.8;
-        }
-        
-        .mobile-mode .features {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 30px;
-            margin-bottom: 80px;
-        }
-        
-        .mobile-mode .feature-card {
-            background: white;
-            border-radius: 16px;
-            padding: 40px 30px;
-            text-align: center;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-            opacity: 0;
-            transform: translateY(20px);
-        }
-        
-        .mobile-mode .feature-card:nth-child(1) { animation: fadeInUp 0.8s ease-out 0.4s forwards; }
-        .mobile-mode .feature-card:nth-child(2) { animation: fadeInUp 0.8s ease-out 0.5s forwards; }
-        .mobile-mode .feature-card:nth-child(3) { animation: fadeInUp 0.8s ease-out 0.6s forwards; }
-        
-        .mobile-mode .feature-icon {
-            font-size: 2.5rem;
-            margin-bottom: 20px;
-            color: #4a6bdf;
-        }
-        
-        .mobile-mode .feature-title {
-            font-size: 1.4rem;
-            font-weight: 600;
-            margin-bottom: 15px;
-            color: #212529;
-        }
-        
-        .mobile-mode .feature-desc {
-            color: #6c757d;
-            font-size: 1rem;
-        }
-        
-        .mobile-mode footer {
-            text-align: center;
-            padding: 30px 0;
-            color: #6c757d;
-            font-size: 0.9rem;
-            border-top: 1px solid rgba(0, 0, 0, 0.05);
-        }
-        
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        @media (max-width: 768px) {
-            .mobile-mode .button-group {
-                flex-direction: column;
-                align-items: center;
-            }
-            .mobile-mode .btn {
-                width: 100%;
-                max-width: 280px;
-            }
-            .mobile-mode .features {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        #pc-wrapper, #mobile-wrapper {
-            display: none;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f8fb">
+<title>趣加应用</title>
+<link rel="icon" href="https://cdn-community.bcmcdn.com/47/community/Wm6iXibsCxMQILR8yWrhDwbUTOLZmFPjX5a7mSPOp2o3.png?hash=FjUDlRZ1p1jH5vBB6mGggnD55IYW" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  color-scheme:light;
+  --ink:#172033;
+  --muted:#778196;
+  --blue:#3978df;
+  --blue-deep:#245fc2;
+  --line:#e9edf3;
+  --paper:#fff;
+  --bg:#f5f7fa;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:"DM Sans","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}
+body{background:var(--bg)}
+a{-webkit-tap-highlight-color:transparent}
+#pc-wrapper,#mobile-wrapper{display:none}
+body.pc-mode,html.pc-mode{width:100%;height:100%;margin:0;padding:0;overflow:hidden}
+.pc-mode .fullscreen-iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+body.mobile-mode{overflow-x:hidden;background:var(--bg)}
+.mobile-mode .page{width:min(100%,1120px);margin:0 auto;padding:0 24px}
+.mobile-mode .topbar{height:76px;display:flex;align-items:center;justify-content:space-between}
+.mobile-mode .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);font-weight:700;font-size:17px;letter-spacing:-.3px}
+.mobile-mode .brand-mark{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#e9f1ff;color:var(--blue);font-size:17px}
+.mobile-mode .top-label{font-size:12px;color:#8b95a7;letter-spacing:1.3px;font-weight:700}
+.mobile-mode .hero{position:relative;overflow:hidden;margin:12px 0 22px;padding:48px 48px 42px;border:1px solid #edf0f5;border-radius:28px;background:linear-gradient(125deg,#fff 0%,#fff 58%,#f0f5ff 100%);box-shadow:0 14px 40px rgba(31,54,91,.045)}
+.mobile-mode .hero:before{content:"";position:absolute;width:300px;height:300px;right:-90px;top:-145px;border-radius:50%;background:radial-gradient(circle,rgba(95,151,239,.16),rgba(95,151,239,0) 70%);pointer-events:none}
+.mobile-mode .eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--blue);font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}
+.mobile-mode .eyebrow:before{content:"";width:19px;height:2px;background:var(--blue);border-radius:2px}
+.mobile-mode h1{position:relative;margin:18px 0 12px;font-size:clamp(32px,6vw,52px);line-height:1.2;letter-spacing:-1.8px;font-weight:800}
+.mobile-mode .hero-desc{position:relative;max-width:510px;margin:0;color:var(--muted);font-size:15px;line-height:1.9}
+.mobile-mode .actions{position:relative;display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.mobile-mode .btn{min-height:52px;padding:0 23px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;font-size:14px;font-weight:700;transition:transform .2s,box-shadow .2s,background .2s}
+.mobile-mode .btn:active{transform:scale(.98)}
+.mobile-mode .btn-primary{color:#fff;background:var(--blue);box-shadow:0 8px 18px rgba(57,120,223,.2)}
+.mobile-mode .btn-primary:hover{background:var(--blue-deep);box-shadow:0 10px 22px rgba(57,120,223,.25)}
+.mobile-mode .btn-secondary{color:#35435a;background:#fff;border:1px solid #e5eaf1}
+.mobile-mode .btn-secondary:hover{background:#f8faff}
+.mobile-mode .version{margin-top:18px;color:#9aa3b2;font-size:12px;letter-spacing:.15px}
+.mobile-mode .version strong{color:#69758a;font-weight:600}
+.mobile-mode .section-head{display:flex;align-items:flex-end;justify-content:space-between;margin:34px 2px 16px}
+.mobile-mode .section-title{margin:0;font-size:20px;letter-spacing:-.5px;font-weight:750}
+.mobile-mode .section-sub{font-size:12px;color:#9aa3b2}
+.mobile-mode .features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mobile-mode .feature-card{min-height:174px;padding:24px 21px;border:1px solid #edf0f4;border-radius:19px;background:#fff;box-shadow:0 7px 24px rgba(30,49,80,.025);transition:transform .2s,box-shadow .2s}
+.mobile-mode .feature-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(30,49,80,.07)}
+.mobile-mode .feature-icon{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;margin-bottom:19px;background:#edf4ff;color:var(--blue);font-size:18px}
+.mobile-mode .feature-card:nth-child(2) .feature-icon{background:#eef7f3;color:#399574}
+.mobile-mode .feature-card:nth-child(3) .feature-icon{background:#fff5e9;color:#d8953c}
+.mobile-mode .feature-title{margin:0 0 7px;font-size:15px;font-weight:700}
+.mobile-mode .feature-desc{margin:0;color:#8993a4;font-size:12px;line-height:1.7}
+.mobile-mode .bottom-note{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:30px 0 0;padding:18px 20px;border:1px solid #edf0f4;border-radius:16px;background:rgba(255,255,255,.72)}
+.mobile-mode .bottom-note strong{display:block;font-size:13px;font-weight:650}
+.mobile-mode .bottom-note span{display:block;margin-top:4px;color:#929bac;font-size:11px}
+.mobile-mode .bottom-note i{color:#9eabc0;font-size:18px}
+.mobile-mode footer{padding:27px 0 30px;text-align:center;color:#a0a8b6;font-size:11px;letter-spacing:.2px}
+@media(max-width:700px){
+ .mobile-mode .page{padding:0 17px}
+ .mobile-mode .topbar{height:66px}
+ .mobile-mode .top-label{font-size:10px;letter-spacing:1px}
+ .mobile-mode .hero{margin:9px 0 18px;padding:34px 23px 29px;border-radius:23px}
+ .mobile-mode h1{font-size:35px;letter-spacing:-1.2px;margin-top:15px}
+ .mobile-mode .hero-desc{font-size:13px;line-height:1.85}
+ .mobile-mode .actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:24px}
+ .mobile-mode .btn{width:100%;min-height:50px}
+ .mobile-mode .version{margin-top:15px}
+ .mobile-mode .section-head{margin-top:29px}
+ .mobile-mode .section-title{font-size:18px}
+ .mobile-mode .section-sub{font-size:10px}
+ .mobile-mode .features{grid-template-columns:1fr;gap:10px}
+ .mobile-mode .feature-card{min-height:0;padding:17px 17px;display:grid;grid-template-columns:43px 1fr;column-gap:14px;align-items:center;border-radius:16px}
+ .mobile-mode .feature-icon{grid-row:1 / span 2;margin:0}
+ .mobile-mode .feature-title{align-self:end;margin-bottom:3px}
+ .mobile-mode .feature-desc{align-self:start}
+ .mobile-mode .bottom-note{margin-top:20px;padding:15px 16px}
+}
+@media(min-width:701px) and (max-width:900px){
+ .mobile-mode .hero{padding:40px 34px}
+ .mobile-mode .features{gap:10px}
+ .mobile-mode .feature-card{padding:20px 16px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+</style>
 </head>
 <body>
+<div id="pc-wrapper">
+  <iframe src="https://qujiaweb.top/pc" class="fullscreen-iframe" title="趣加应用电脑版"></iframe>
+</div>
 
-    <!-- PC 包装：仅显示 iframe，无角标 -->
-    <div id="pc-wrapper">
-        <iframe src="https://qujiaweb.top/pc" class="fullscreen-iframe"></iframe>
-        <!-- 已移除右下角图片 -->
-    </div>
+<div id="mobile-wrapper">
+  <div class="page">
+    <nav class="topbar">
+      <a class="brand" href="https://qujiaweb.top/">
+        <span class="brand-mark"><img src="https://cdn-community.bcmcdn.com/47/community/Wm6iXibsCxMQILR8yWrhDwbUTOLZmFPjX5a7mSPOp2o3.png?hash=FjUDlRZ1p1jH5vBB6mGggnD55IYW" alt="趣加应用" style="width:100%;height:100%;display:block;object-fit:cover;border-radius:12px"></span>
+        <span>趣加应用</span>
+      </a>
+      <span class="top-label">MAKE SHARING SIMPLE</span>
+    </nav>
 
-    <!-- 移动端包装 -->
-    <div id="mobile-wrapper">
-        <div id="particles-js"></div>
-        <div class="container">
-            <header>
-                <h1 class="title">Welcome to 趣加应用</h1>
-                <div class="button-group">
-                    <a href="https://qujiaweb.top/app/app.html?icon=https%3A%2F%2Fcdn-community.bcmcdn.com%2F47%2Fcommunity%2FgUODz5u55sQjk4IAI8O4zJDdQsduSf0yjUGHX58Ta7yo.jpeg%3Fhash%3DFl93yXRBidgKIWYbooTWROtcqGXs&name=趣加应用&link=https%3A%2F%2Fwwbbm.lanzouv.com%2Fit3ky490n28h&pwd=388b&简介=【应用介绍】%0A致力于优质资源分享&图片一=https%3A%2F%2Fcdn-community.bcmcdn.com%2F47%2Fcommunity%2FWLbGzw1dmFuONnPkFd6SXkH9Kjic4MW91gJrl3758yGW.jpeg%3Fhash%3DFsT6bca6GgbIizqHfdlt0yu8hsyG" class="btn btn-primary">
-                        <span class="btn-text">立即下载</span>
-                        <span class="btn-subtext">最新版本v2.0.3|260823</span>
-                    </a>
-                    <a href="http://qujiaweb.top/overview" class="btn btn-secondary">
-                        <span class="btn-text">访问网页版</span>
-                        <span class="btn-subtext">全新升级，全新视觉</span>
-                    </a>
-                </div>
-            </header>
-            <main>
-                <div class="features">
-                    <div class="feature-card">
-                        <div class="feature-icon"><i class="fas fa-cloud-upload-alt"></i></div>
-                        <h3 class="feature-title">应用分享</h3>
-                        <p class="feature-desc">自由上传，随心下载</p>
-                    </div>
-                    <div class="feature-card">
-                        <div class="feature-icon"><i class="fas fa-bolt"></i></div>
-                        <h3 class="feature-title">网页共享</h3>
-                        <p class="feature-desc">闪电分享，超多实用</p>
-                    </div>
-                    <div class="feature-card">
-                        <div class="feature-icon"><i class="fas fa-gem"></i></div>
-                        <h3 class="feature-title">免费畅享</h3>
-                        <p class="feature-desc">纯洁无广，无忧体验</p>
-                    </div>
-                </div>
-            </main>
-            <footer>
-                Copyright © 2026 趣味加倍科技. All Rights Reserved
-            </footer>
+    <header class="hero">
+      <div class="eyebrow">WELCOME TO QUJIA</div>
+      <h1>发现好应用<br>让分享更简单。</h1>
+      <p class="hero-desc">一个专注于优质资源分享的平台。发现实用应用与精彩网页，让每一次探索都更简单。</p>
+      <div class="actions">
+        <a href="https://qujiaweb.top/app/app.html?icon=https%3A%2F%2Fcdn-community.bcmcdn.com%2F47%2Fcommunity%2FWm6iXibsCxMQILR8yWrhDwbUTOLZmFPjX5a7mSPOp2o3.png%3Fhash%3DFjUDlRZ1p1jH5vBB6mGggnD55IYW&name=趣加应用&link=https%3A%2F%2Fwwbbm.lanzouv.com%2FiNo584hwmt4j&pwd=b6bg&简介=【应用介绍】%0A致力于优质资源分享&图片一=https%3A%2F%2Fobject.qujiaweb.top%2Fimages%2F1796047337697_791f19.jpg&图片二=https%3A%2F%2Fobject.qujiaweb.top%2Fimages%2F1796047348478_p2xyyn.jpg" class="btn btn-primary">
+          <i class="fa-solid fa-download"></i><span>下载趣加应用</span><i class="fa-solid fa-arrow-right"></i>
+        </a>
+        <a href="http://qujiaweb.top/overview" class="btn btn-secondary">
+          <i class="fa-solid fa-globe"></i><span>访问网页版</span>
+        </a>
+      </div>
+      <div class="version">最新版本 <strong>v2.9.1</strong><span>　·　2026.11.30</span></div>
+    </header>
+
+    <main>
+      <div class="section-head">
+        <h2 class="section-title">在这里，你可以</h2>
+        <span class="section-sub">EXPLORE & SHARE</span>
+      </div>
+      <section class="features">
+        <article class="feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+          <h3 class="feature-title">应用分享</h3>
+          <p class="feature-desc">发现优质应用，让好工具自由流动。</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-bolt"></i></div>
+          <h3 class="feature-title">网页共享</h3>
+          <p class="feature-desc">精选实用网站，打开更多可能。</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-gift"></i></div>
+          <h3 class="feature-title">免费畅享</h3>
+          <p class="feature-desc">专注分享与发现，享受轻松体验。</p>
+        </article>
+      </section>
+
+      <div class="bottom-note">
+        <div>
+          <strong>让优质资源触手可及</strong>
+          <span>感谢每一位用户的支持与陪伴。</span>
         </div>
-    </div>
+        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+      </div>
+    </main>
 
-    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
-    
-    <script>
-        (function() {
-            var ua = navigator.userAgent;
-            // 判断是否为移动设备
-            var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
-            
-            var pcView = document.getElementById('pc-wrapper');
-            var mobileView = document.getElementById('mobile-wrapper');
-            var body = document.body;
-            var html = document.documentElement;
+    <footer>Copyright © 2027 趣味加倍科技. All Rights Reserved</footer>
+  </div>
+</div>
 
-            if (isMobile) {
-                // 移动端：显示移动包装，移除 PC 包装
-                body.className = "mobile-mode";
-                html.className = "mobile-mode";
-                mobileView.style.display = "block";
-                if (pcView) pcView.remove(); 
-                // 初始化 particles
-                if (typeof particlesJS !== 'undefined') {
-                    particlesJS('particles-js', {
-                        "particles": {
-                            "number": { "value": 80, "density": { "enable": true, "value_area": 800 } },
-                            "color": { "value": "#4a6bdf" },
-                            "shape": { "type": "circle" },
-                            "opacity": { "value": 0.3 },
-                            "size": { "value": 3, "random": true },
-                            "line_linked": { "enable": true, "distance": 150, "color": "#4a6bdf", "opacity": 0.2, "width": 1 },
-                            "move": { "enable": true, "speed": 2, "out_mode": "out" }
-                        },
-                        "interactivity": {
-                            "events": { "onhover": { "enable": true, "mode": "grab" }, "onclick": { "enable": true, "mode": "push" } }
-                        },
-                        "retina_detect": true
-                    });
-                }
-            } else {
-                // PC：显示 PC 包装（全屏 iframe），移除移动包装
-                body.className = "pc-mode";
-                html.className = "pc-mode";
-                pcView.style.display = "block";
-                if (mobileView) mobileView.remove(); 
-            }
-        })();
-    </script>
+<script>
+(function() {
+  var ua = navigator.userAgent;
+  var needRedirect = false;
+
+  var iosMatch = ua.match(/(iPhone|iPod|iPad).*OS\s+(\d+)_/i);
+  if (iosMatch && parseInt(iosMatch[2], 10) < 11) needRedirect = true;
+
+  var chromeMatch = ua.match(/Chrome\/(\d+)/i);
+  if (chromeMatch && parseInt(chromeMatch[1], 10) < 60) needRedirect = true;
+
+  var firefoxMatch = ua.match(/Firefox\/(\d+)/i);
+  if (firefoxMatch && parseInt(firefoxMatch[1], 10) < 60) needRedirect = true;
+
+  if (needRedirect) {
+    window.location.replace('http://qujiaweb.top/overview');
+    return;
+  }
+
+  var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+  var pcView = document.getElementById('pc-wrapper');
+  var mobileView = document.getElementById('mobile-wrapper');
+  var body = document.body;
+  var html = document.documentElement;
+
+  if (isMobile) {
+    body.className = 'mobile-mode';
+    html.className = 'mobile-mode';
+    mobileView.style.display = 'block';
+    if (pcView) pcView.remove();
+  } else {
+    body.className = 'pc-mode';
+    html.className = 'pc-mode';
+    pcView.style.display = 'block';
+    if (mobileView) mobileView.remove();
+  }
+})();
+</script>
 </body>
 </html>
